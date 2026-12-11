@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import http from 'http';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import auth from './routes/auth.js';
@@ -9,6 +10,8 @@ import projects from './routes/projects.js';
 import tasks from './routes/tasks.js';
 import dashboard from './routes/dashboard.js';
 import notifications from './routes/notifications.js';
+import { initSocket } from './socket/index.js';
+import chat from './routes/chatRoutes.js';
 
 if (!process.env.JWT_SECRET || !process.env.MONGO_URI) { console.error('Set MONGO_URI and JWT_SECRET in .env'); process.exit(1); }
 
@@ -21,6 +24,7 @@ app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, max: 100, message: { 
 app.use('/api/projects', projects);
 app.use('/api', tasks);
 app.use('/api/dashboard', dashboard);
+app.use('/api/chat', chat);
 app.use('/api/notifications', notifications);
 
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
@@ -34,6 +38,9 @@ app.use((err, req, res, next) => {
   res.status(status).json({ message: status === 500 ? 'Server error' : message });
 });
 
+const server = http.createServer(app);
+initSocket(server);
+
 mongoose.connect(process.env.MONGO_URI)
-  .then(() => app.listen(process.env.PORT || 5000, () => console.log('API ready')))
+  .then(() => server.listen(process.env.PORT || 5000, () => console.log('API ready')))
   .catch((e) => { console.error('DB connection failed', e.message); process.exit(1); });
