@@ -3,8 +3,8 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Message from '../models/Message.js';
 import Project from '../models/Project.js';
-
-const online = new Map();   
+import { notify } from '../utils.js';
+const online = new Map();
 
 export const initSocket = (httpServer) => {
   const io = new Server(httpServer, {
@@ -26,7 +26,7 @@ export const initSocket = (httpServer) => {
 
     if (!online.has(uid)) online.set(uid, new Set());
     online.get(uid).add(socket.id);
-    socket.emit('presence:list', [...online.keys()]);        
+    socket.emit('presence:list', [...online.keys()]);
     if (online.get(uid).size === 1) socket.broadcast.emit('presence:update', { userId: uid, online: true });
 
     socket.on('project:join', async (projectId, ack) => {
@@ -47,6 +47,16 @@ export const initSocket = (httpServer) => {
         await msg.populate('sender', 'name avatar');
         io.to(`project:${projectId}`).emit('message:new', msg);
         ack?.({ ok: true });
+        const project = await Project.findById(projectId);
+        if (!project) {
+          return ack?.({ error: 'Project not found' });
+        }
+
+        const recipients = project.members
+          .filter(m => !m.user.equals(uid))
+          .map(m => m.user);
+        const currentUser = await User.findById(uid);
+        recipients.forEach(u => notify(u, `${currentUser.name} sent a message`, `/projects/${projectId}/chat`));
       } catch { ack?.({ error: 'Failed to send' }); }
     });
 

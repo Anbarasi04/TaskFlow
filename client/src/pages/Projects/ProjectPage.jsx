@@ -86,7 +86,7 @@ function Card({ t, canEdit, onOpen, onDragStart }) {
   );
 }
 
-export default function ProjectPage() {
+export default function ProjectPage({ activeTab: initialTab = 'overview' }) {
   const { id } = useParams();
   const nav = useNavigate();
   const { user } = useAuth();
@@ -111,8 +111,7 @@ export default function ProjectPage() {
   const [reload, setReload] = useState(0);
   const [over, setOver] = useState('');
 
-  // Project tabs
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [unread, setUnread] = useState(0);
 
   const search = useDebounced(filters.search);
@@ -137,7 +136,6 @@ export default function ProjectPage() {
     }
   }, [chatTabActive]);
 
-  // Change tab and reset unread count when opening Chat
   const changeTab = (tab) => {
     setActiveTab(tab);
 
@@ -146,7 +144,6 @@ export default function ProjectPage() {
     }
   };
 
-  // Fetch project details
   useEffect(() => {
     let ignore = false;
 
@@ -168,12 +165,10 @@ export default function ProjectPage() {
     };
   }, [id]);
 
-  // Reset pagination when filters change
   useEffect(() => {
     setPage(1);
   }, [search, filters.priority, filters.assignee, filters.overdue, view]);
 
-  // Fetch project tasks
   useEffect(() => {
     let ignore = false;
 
@@ -219,7 +214,6 @@ export default function ProjectPage() {
     setReload((n) => n + 1);
   }, []);
 
-  // Move task between board columns
   const move = async (taskId, status) => {
     const prev = tasks;
     const task = tasks.find((x) => x._id === taskId);
@@ -241,7 +235,6 @@ export default function ProjectPage() {
     }
   };
 
-  // Delete project
   const deleteProject = async () => {
     if (
       !window.confirm(
@@ -273,7 +266,6 @@ export default function ProjectPage() {
       filters.overdue
   );
 
-  // Overview statistics
   const todoCount = tasks.filter((t) => t.status === 'todo').length;
   const progressCount = tasks.filter(
     (t) => t.status === 'in_progress'
@@ -305,7 +297,6 @@ export default function ProjectPage() {
   return (
     <div className="project-page">
 
-      {/* PROJECT HEADER */}
       <header className="project-page-header">
         <div className="project-page-heading">
           <button

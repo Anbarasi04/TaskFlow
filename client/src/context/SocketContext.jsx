@@ -10,7 +10,7 @@ export function SocketProvider({ token, children }) {
 
   useEffect(() => {
     if (!token) return;
-    const s = io(import.meta.env.VITE_BASE_URL, { auth: { token } });
+    const s = io(import.meta.env.VITE_BASE_URL, { auth: { token }, transports: ["websocket"], reconnection: true, reconnectionAttempts: 5, reconnectionDelay: 1000 });
     s.on('presence:list', (ids) => setOnlineIds(new Set(ids)));
     s.on('presence:update', ({ userId, online }) =>
       setOnlineIds(prev => {

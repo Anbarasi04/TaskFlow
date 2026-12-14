@@ -2,6 +2,7 @@ import streamifier from 'streamifier';
 import cloudinary from '../config/cloudinary.js';
 import Message from '../models/Message.js';
 import Project from '../models/Project.js';
+import { notify } from '../utils.js';
 
 const isMember = async (projectId, userId) =>
   !!(await Project.exists({ _id: projectId, 'members.user': userId }));
@@ -23,6 +24,10 @@ export const uploadFiles = async (req, res) => {
     return res.status(403).json({ message: 'Not a project member' });
   if (!req.files?.length) return res.status(400).json({ message: 'No files' });
   const attachments = await Promise.all(req.files.map(f => uploadOne(f, projectId)));
+  const recipients = project.members
+    .filter(m => !m.user.equals(req.user._id))
+    .map(m => m.user);
+  recipients.forEach(u => notify(u, `${req.user.name} uploaded ${attachments.length} file(s)`, `/projects/${projectId}/chat`));
   res.json({ attachments });
 };
 
