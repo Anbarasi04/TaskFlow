@@ -26,6 +26,7 @@ export default function App() {
         <Route path="/my-tasks" element={<MyTasks />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/projects/:id" element={<ProjectPage />} />
+        <Route path="/projects/:id/chat" element={<ProjectPage activeTab="chat" />} />
       </Route>
       <Route path="*" element={<div className="center"><h2>Page not found</h2><a href="/">Back to dashboard</a></div>} />
     </Routes>
