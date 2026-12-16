@@ -53,9 +53,15 @@
 - Clean and modern user interface.
 - Responsive layouts for desktop, tablet, and mobile devices.
 
+### 💬 Real-Time Chat & File Sharing
+- Chat with project members through real-time messaging.
+- Share files and images with project team members.
+
 ## 🛠️ Tech Stack
 - React.js 
 - Node.js 
 - Express.js 
 - MongoDB 
-- CSS 
+- CSS
+- File Storage: Cloudinary
+- Real-Time Communication: Socket.IO
